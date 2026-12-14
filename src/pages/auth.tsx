@@ -101,7 +101,7 @@ export function ForgotPasswordPage() {
       {sent ? <Notice tone="ok">Jika email terdaftar, tautan telah dikirim. Periksa kotak masuk Anda.</Notice> : (
         <form className="space-y-4" onSubmit={f.handleSubmit(async ({ email }) => {
           setErr(null)
-          const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + import.meta.env.BASE_URL + '#/reset-password' })
+          const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + import.meta.env.BASE_URL })
           if (error) setErr(toAppError(error).message); else setSent(true)
         })}>
           {err && <Notice tone="danger">{err}</Notice>}
