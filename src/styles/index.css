@@ -1,0 +1,58 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f6f7f8; --surface: #ffffff; --surface-2: #f1f3f5; --border: #e3e6ea; --border-strong: #cfd4da;
+  --text: #14181d; --muted: #5d6874; --faint: #8b95a1;
+  --brand: #0f766e; --brand-fg: #ffffff; --brand-soft: #e6f4f2;
+  --ok: #15803d; --ok-soft: #e7f6ec; --warn: #b45309; --warn-soft: #fdf1dd; --danger: #be123c; --danger-soft: #fde8ee;
+  --info: #0369a1; --info-soft: #e3f2fb; --shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.06);
+  --radius: 10px;
+}
+.dark {
+  --bg: #0e1114; --surface: #161a1f; --surface-2: #1d2228; --border: #262c33; --border-strong: #353d46;
+  --text: #eceff2; --muted: #9aa5b1; --faint: #6f7a86;
+  --brand-soft: color-mix(in srgb, var(--brand) 18%, #161a1f);
+  --ok-soft: #12261a; --warn-soft: #2a2010; --danger-soft: #2a1119; --info-soft: #0f2230;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+}
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-bg: var(--bg); --color-surface: var(--surface); --color-surface2: var(--surface-2);
+  --color-line: var(--border); --color-line2: var(--border-strong);
+  --color-ink: var(--text); --color-muted: var(--muted); --color-faint: var(--faint);
+  --color-brand: var(--brand); --color-brandfg: var(--brand-fg); --color-brandsoft: var(--brand-soft);
+  --color-ok: var(--ok); --color-oksoft: var(--ok-soft); --color-warn: var(--warn); --color-warnsoft: var(--warn-soft);
+  --color-danger: var(--danger); --color-dangersoft: var(--danger-soft); --color-info: var(--info); --color-infosoft: var(--info-soft);
+  --radius-card: var(--radius); --shadow-card: var(--shadow);
+}
+html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+html.dark { color-scheme: dark; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+* { border-color: var(--border); }
+::selection { background: color-mix(in srgb, var(--brand) 25%, transparent); }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+input, select, textarea, button { font: inherit; color: inherit; }
+button { cursor: pointer; } button:disabled { cursor: not-allowed; }
+input[type="date"], input[type="time"], input[type="number"], input[type="text"], input[type="email"], input[type="tel"], input[type="password"], input[type="search"], select, textarea { font-size: 16px; }
+@media (min-width: 768px) { input, select, textarea { font-size: 14px !important; } }
+.safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 0px); }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+
+/* print receipt (80mm) */
+@media print {
+  body * { visibility: hidden !important; }
+  #receipt-print, #receipt-print * { visibility: visible !important; }
+  #receipt-print { position: absolute; left: 0; top: 0; width: 80mm; padding: 4mm; color: #000; background: #fff; font-size: 12px; }
+  @page { margin: 0; size: 80mm auto; }
+}
+
+/* dialog + sheet animations (opacity/transform only) */
+@keyframes kfade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes kpop { from { opacity: 0; transform: translate(-50%, calc(-50% + 8px)) scale(.98) } to { opacity: 1; transform: translate(-50%, -50%) scale(1) } }
+@keyframes ksheet { from { opacity: 0; transform: translateY(24px) } to { opacity: 1; transform: translateY(0) } }
+.dlg-overlay[data-state="open"] { animation: kfade .15s ease-out; }
+.dlg-content[data-state="open"] { animation: ksheet .2s ease-out; }
+@media (min-width: 640px) { .dlg-content[data-state="open"] { animation: kpop .18s ease-out; } }
