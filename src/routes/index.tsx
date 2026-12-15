@@ -5,7 +5,7 @@ import { Loading } from '@/components/ui'
 import { isConfigured } from '@/lib/supabase'
 import Landing from '@/pages/Landing'
 import { ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage } from '@/pages/auth'
-import { NotFound, SetupNeeded } from '@/pages/Misc'
+import { NotFound, RouteError, SetupNeeded } from '@/pages/Misc'
 import { PublicBookPage, PublicSalonPage } from '@/pages/PublicSalon'
 import AppLayout from '@/layouts/AppLayout'
 import CustomerLayout from '@/layouts/CustomerLayout'
@@ -25,6 +25,7 @@ function Root() { return isConfigured ? <Outlet /> : <SetupNeeded /> }
 export const router = createHashRouter([
   {
     element: <Root />,
+    errorElement: <RouteError />,
     children: [
       { path: '/', element: <Landing /> },
       { path: '/login', element: <LoginPage /> },
