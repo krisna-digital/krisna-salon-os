@@ -63,6 +63,7 @@ export function PublicSalonPage() {
         </section>
 
         <section data-section className="mt-8"><h2 className="mb-3 text-lg font-semibold">Layanan & harga</h2>
+          {!s.services.length && <p className="rounded-card border border-dashed border-line bg-surface p-4 text-sm text-muted">Salon ini belum mempublikasikan layanan. Hubungi salon untuk informasi harga.</p>}
           {(s.categories.length ? s.categories : [{ id: '', name: 'Layanan', sort_order: 0 }]).map((c) => {
             const list = s.services.filter((v) => (c.id ? v.category_id === c.id : true)); if (!list.length) return null
             return (

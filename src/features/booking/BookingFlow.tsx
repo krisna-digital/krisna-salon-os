@@ -88,6 +88,9 @@ export default function BookingFlow({ salon }: { salon: PublicSalon }) {
     <div className="space-y-5">
       <Card className="p-4 md:p-5">
         <StepTitle n={1} title="Pilih layanan" hint="Maksimal 3 layanan dalam satu booking" />
+        {salon.services.length === 0 ? (
+          <div className="mt-3"><Notice tone="warn">Salon ini belum menambahkan layanan, jadi booking online belum bisa dilakukan. Silakan hubungi salon untuk informasi layanan.</Notice></div>
+        ) : (
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {salon.services.map((s) => {
             const on = ids.includes(s.id); const url = publicUrl(s.photo_path)
@@ -100,6 +103,7 @@ export default function BookingFlow({ salon }: { salon: PublicSalon }) {
               </button>)
           })}
         </div>
+        )}
         {chosen.length > 0 && <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface2 px-3 py-2 text-[13px]"><span>{chosen.length} layanan · estimasi {durationLabel(totalMin)}</span><b>{rupiah(totalPrice)}</b></div>}
       </Card>
 
