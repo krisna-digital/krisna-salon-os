@@ -33,13 +33,13 @@ function AuthFrame({ title, desc, children }: { title: string; desc?: string; ch
 export function homeFor(a: { isPlatformAdmin: boolean; staffMemberships: unknown[]; customerMemberships: unknown[] }) {
   if (a.isPlatformAdmin) return '/platform'
   if (a.staffMemberships.length) return '/app'
-  if (a.customerMemberships.length) return '/me'
-  return '/'
+  // Customers (and users who have not joined a salon yet) always land in the customer portal.
+  return '/me'
 }
 
 const loginSchema = z.object({ email: z.string().email('Email tidak valid'), password: z.string().min(1, 'Kata sandi wajib diisi') })
 export function LoginPage() {
-  const [sp] = useSearchParams(); const nav = useNavigate(); const auth = useAuth()
+  const [sp] = useSearchParams(); const auth = useAuth()
   const [err, setErr] = useState<string | null>(null)
   const f = useForm<z.infer<typeof loginSchema>>({ resolver: zodResolver(loginSchema) })
   const next = sp.get('next'); const salon = sp.get('salon')
@@ -51,7 +51,7 @@ export function LoginPage() {
         const { error } = await supabase.auth.signInWithPassword(v)
         if (error) return setErr(toAppError(error).message)
         if (salon) setPendingJoin(salon)
-        nav(next ?? '/', { replace: true })
+        // The <Navigate> above redirects once the session and memberships are loaded.
       })}>
         {err && <Notice tone="danger">{err}</Notice>}
         <Field label="Email" error={f.formState.errors.email?.message}><Input type="email" autoComplete="email" inputMode="email" {...f.register('email')} /></Field>
@@ -68,9 +68,10 @@ const regSchema = z.object({
   email: z.string().email('Email tidak valid'), password: z.string().min(8, 'Minimal 8 karakter'),
 })
 export function RegisterPage() {
-  const [sp] = useSearchParams(); const nav = useNavigate(); const salon = sp.get('salon'); const next = sp.get('next')
+  const [sp] = useSearchParams(); const salon = sp.get('salon'); const next = sp.get('next'); const auth = useAuth()
   const [err, setErr] = useState<string | null>(null); const [done, setDone] = useState(false)
   const f = useForm<z.infer<typeof regSchema>>({ resolver: zodResolver(regSchema) })
+  if (!done && auth.user && !auth.loading) return <Navigate to={next ?? homeFor(auth)} replace />
   if (done) return <AuthFrame title="Periksa email Anda" desc="Kami mengirim tautan konfirmasi. Setelah dikonfirmasi, masuk untuk melanjutkan."><Link to="/login"><Button className="w-full">Ke halaman masuk</Button></Link></AuthFrame>
   return (
     <AuthFrame title="Daftar sebagai pelanggan" desc="Nomor HP dibutuhkan agar salon dapat menghubungi Anda.">
@@ -79,7 +80,8 @@ export function RegisterPage() {
         const { data, error } = await supabase.auth.signUp({ email: v.email, password: v.password, options: { data: { full_name: v.full_name, phone: v.phone }, emailRedirectTo: window.location.origin + import.meta.env.BASE_URL } })
         if (error) return setErr(toAppError(error).message)
         if (salon) setPendingJoin(salon)
-        if (data.session) nav(next ?? '/', { replace: true }); else setDone(true)
+        // With email confirmation disabled a session exists, so the <Navigate> above takes over.
+        if (!data.session) setDone(true)
       })}>
         {err && <Notice tone="danger">{err}</Notice>}
         <Field label="Nama lengkap" error={f.formState.errors.full_name?.message} required><Input autoComplete="name" {...f.register('full_name')} /></Field>

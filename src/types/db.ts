@@ -5,6 +5,10 @@ export type BookingSource = 'public_website' | 'dashboard' | 'walk_in' | 'intern
 export type PayMethod = 'cash' | 'bank_transfer' | 'qris' | 'other'
 
 export interface SalonLite { id: string; slug: string; name: string; brand_color: string; logo_path: string | null; is_active: boolean; timezone: string }
+/** Row returned by the anon-safe `list_public_salons` RPC. */
+export interface PublicSalonCard {
+  slug: string; name: string; tagline: string | null; logo_path: string | null; cover_path: string | null; brand_color: string; address: string | null
+}
 export interface Salon extends SalonLite {
   tagline: string | null; description: string | null; cover_path: string | null; address: string | null; whatsapp: string | null; show_therapists: boolean; is_demo: boolean
 }

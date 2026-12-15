@@ -1,10 +1,10 @@
 import { createContext, useContext, useMemo, useState } from 'react'
-import { Navigate } from 'react-router-dom'
 import { useAuth } from '@/hooks/useAuth'
 import { Shell } from '@/components/Shell'
 import { CUSTOMER_NAV } from '@/routes/nav'
 import { brandVars } from '@/lib/brand'
 import { Select } from '@/components/ui'
+import NoSalon from '@/features/customer-portal/NoSalon'
 import type { Membership, SalonLite } from '@/types/db'
 
 interface CustomerCtx { salon: SalonLite; membership: Membership; tz: string }
@@ -18,7 +18,7 @@ export default function CustomerLayout() {
   const [id, setId] = useState<string | null>(() => { try { return localStorage.getItem(KEY) } catch { return null } })
   const m = customerMemberships.find((x) => x.salon_id === id) ?? customerMemberships[0]
   const value = useMemo(() => (m ? { salon: m.salons, membership: m, tz: m.salons.timezone } : null), [m])
-  if (!m || !value) return <Navigate to="/" replace />
+  if (!m || !value) return <NoSalon />
   const pick = (v: string) => { setId(v); try { localStorage.setItem(KEY, v) } catch { /* ignore */ } }
   return (
     <Ctx.Provider value={value}>
