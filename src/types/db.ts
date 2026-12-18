@@ -11,6 +11,7 @@ export interface PublicSalonCard {
 }
 export interface Salon extends SalonLite {
   tagline: string | null; description: string | null; cover_path: string | null; address: string | null; whatsapp: string | null; show_therapists: boolean; is_demo: boolean
+  public_settings: Record<string, unknown> | null
 }
 export interface Membership { id: string; salon_id: string; role: Role; permissions: Record<string, boolean>; salons: SalonLite }
 export interface Branch { id: string; salon_id: string; name: string; address: string | null; phone: string | null; open_hours: Record<string, [string, string] | null>; is_active: boolean }
@@ -75,6 +76,7 @@ export interface Series {
 export interface PublicSalon {
   id: string; slug: string; name: string; tagline: string | null; description: string | null; logo_path: string | null; cover_path: string | null
   brand_color: string; address: string | null; whatsapp: string | null; timezone: string
+  public_settings?: Record<string, unknown> | null
   branches: { id: string; name: string; address: string | null; phone: string | null; open_hours: Branch['open_hours']; allow_public_booking: boolean; slot_step_minutes: number }[]
   categories: Category[]
   services: { id: string; category_id: string | null; name: string; description: string | null; photo_path: string | null; price: number; duration_min: number }[]
