@@ -277,7 +277,6 @@ export function PublicSalonPage() {
             ? <img src={cover} alt="" className="absolute inset-0 size-full object-cover" />
             : <div aria-hidden className="absolute inset-0" style={{ background: 'radial-gradient(120% 120% at 82% 8%, color-mix(in srgb, var(--brand) 80%, #000) 0%, color-mix(in srgb, var(--brand) 30%, #000) 36%, transparent 66%), radial-gradient(100% 100% at 0% 100%, color-mix(in srgb, var(--brand) 38%, #000) 0%, transparent 60%), #0b0c0f' }} />}
           <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/15" />
-          <span aria-hidden className="pointer-events-none absolute -right-3 -top-10 select-none font-black uppercase leading-none tracking-[-0.08em] text-white/[0.07]" style={{ fontSize: 'clamp(9rem, 26vw, 23rem)' }}>{initials(s.name)}</span>
           <div className={cn('relative flex min-h-[470px] flex-col justify-end px-6 pb-9 pt-24 md:min-h-[580px] md:px-12 md:pb-12', heroImage && 'md:grid md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] md:items-end md:gap-10')}>
             <div>
               <p className="flex items-center gap-2.5 text-[10px] font-semibold uppercase tracking-[0.28em] text-white/70">
