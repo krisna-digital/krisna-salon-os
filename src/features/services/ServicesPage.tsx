@@ -24,6 +24,17 @@ const schema = z.object({
 })
 type FormIn = z.input<typeof schema>; type FormOut = z.output<typeof schema>
 
+/** Services referenced by bookings, treatment plans or scheduled/completed treatment sessions cannot be hard-deleted. */
+async function usedServiceIds(ids: string[]): Promise<Set<string>> {
+  if (!ids.length) return new Set()
+  const rows = await Promise.all([
+    run<{ service_id: string }[]>(supabase.from('appointment_items').select('service_id').in('service_id', ids)),
+    run<{ service_id: string }[]>(supabase.from('treatment_plan_items').select('service_id').in('service_id', ids)),
+    run<{ service_id: string }[]>(supabase.from('treatment_sessions').select('service_id').in('service_id', ids)),
+  ])
+  return new Set(rows.flat().map((r) => r.service_id))
+}
+
 function ServiceModal({ svc, onClose }: { svc?: Service; onClose: () => void }) {
   const { salonId, isManager } = useSalon(); const { run: act, busy } = useRunner()
   const cats = useCategories(); const emps = useEmployees(true); const skills = useSkills()
@@ -81,7 +92,8 @@ function ServiceModal({ svc, onClose }: { svc?: Service; onClose: () => void }) 
 export default function ServicesPage() {
   const { salonId, isManager } = useSalon(); const { run: act, busy } = useRunner()
   const q = useServices(); const cats = useCategories(); const [edit, setEdit] = useState<Service | 'new' | null>(null); const [tab, setTab] = useState<'svc' | 'cat'>('svc')
-  const [cat, setCat] = useState(''); const [del, setDel] = useState<{ id: string; name: string } | null>(null)
+  const [cat, setCat] = useState(''); const [del, setDel] = useState<{ id: string; name: string; count: number } | null>(null); const [delSvc, setDelSvc] = useState<Service | null>(null)
+  const svcInCat = (categoryId: string) => q.data?.filter((s) => s.category_id === categoryId) ?? []
   return (
     <div>
       <PageHeader title="Layanan" desc="Katalog layanan, harga, durasi, therapist dan bahan" actions={isManager ? <Button onClick={() => setEdit('new')}><Plus className="size-4" />Layanan baru</Button> : undefined} />
@@ -91,16 +103,37 @@ export default function ServicesPage() {
           { key: 'n', header: 'Layanan', primary: true, cell: (r) => <div className="flex items-center gap-2.5"><Avatar name={r.name} src={publicUrl(r.photo_path)} /><div className="min-w-0"><div className="truncate font-medium">{r.name}</div><div className="truncate text-xs text-muted">{cats.data?.find((c) => c.id === r.category_id)?.name ?? 'Tanpa kategori'}</div></div></div> },
           { key: 'd', header: 'Durasi', cell: (r) => durationLabel(r.duration_min) }, { key: 'p', header: 'Harga', cell: (r) => <b className="tabular-nums">{rupiah(r.price)}</b> },
           { key: 's', header: 'Status', cell: (r) => r.is_active ? <Badge tone="ok">Aktif</Badge> : <Badge>Nonaktif</Badge> },
-          ...(isManager ? [{ key: 'a', header: '', cell: (r: Service) => <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}><Switch checked={r.is_active} onChange={(v) => void act(() => run(supabase.from('services').update({ is_active: v }).eq('id', r.id)), { invalidate: ['services'] })} label="Aktif" /><Button size="sm" variant="ghost" aria-label="Ubah" onClick={() => setEdit(r)}><Pencil className="size-4" /></Button></div> }] : []),
+          ...(isManager ? [{ key: 'a', header: '', cell: (r: Service) => <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}><Switch checked={r.is_active} onChange={(v) => void act(() => run(supabase.from('services').update({ is_active: v }).eq('id', r.id)), { invalidate: ['services'] })} label="Aktif" /><Button size="sm" variant="ghost" aria-label="Ubah" onClick={() => setEdit(r)}><Pencil className="size-4" /></Button><Button size="sm" variant="ghost" aria-label="Hapus layanan" onClick={() => setDelSvc(r)}><Trash2 className="size-4 text-danger" /></Button></div> }] : []),
         ]} />}</Async>
       ) : (
         <Card><CardHeader title="Kategori layanan" />
           {isManager && <form className="mb-3 flex gap-2" onSubmit={async (e) => { e.preventDefault(); if (!cat.trim()) return; const r = await act(() => run(supabase.from('service_categories').insert({ salon_id: salonId, name: cat.trim() })), { ok: 'Kategori ditambahkan', invalidate: ['categories'] }); if (r.ok) setCat('') }}><Input value={cat} onChange={(e) => setCat(e.target.value)} placeholder="Nama kategori baru" maxLength={60} /><Button type="submit" loading={busy}>Tambah</Button></form>}
-          <ul className="divide-y divide-line">{cats.data?.map((c) => <li key={c.id} className="flex items-center justify-between py-2 text-sm"><span>{c.name} <span className="text-xs text-muted">· {q.data?.filter((s) => s.category_id === c.id).length ?? 0} layanan</span></span>{isManager && <Button size="sm" variant="ghost" aria-label="Hapus kategori" onClick={() => setDel(c)}><Trash2 className="size-4 text-danger" /></Button>}</li>)}</ul>
+          <ul className="divide-y divide-line">{cats.data?.map((c) => <li key={c.id} className="flex items-center justify-between py-2 text-sm"><span>{c.name} <span className="text-xs text-muted">· {svcInCat(c.id).length} layanan</span></span>{isManager && <Button size="sm" variant="ghost" aria-label="Hapus kategori" onClick={() => setDel({ id: c.id, name: c.name, count: svcInCat(c.id).length })}><Trash2 className="size-4 text-danger" /></Button>}</li>)}</ul>
         </Card>
       )}
       {edit && <ServiceModal svc={edit === 'new' ? undefined : edit} onClose={() => setEdit(null)} />}
-      <ConfirmModal open={Boolean(del)} onClose={() => setDel(null)} danger busy={busy} title={`Hapus kategori "${del?.name}"?`} text="Layanan di kategori ini tidak ikut terhapus, hanya menjadi tanpa kategori." onConfirm={async () => { const r = await act(async () => { await run(supabase.from('services').update({ category_id: null }).eq('category_id', del!.id)); await run(supabase.from('service_categories').delete().eq('id', del!.id)) }, { ok: 'Kategori dihapus', invalidate: ['categories', 'services'] }); if (r.ok) setDel(null) }} />
+      <ConfirmModal open={Boolean(delSvc)} onClose={() => setDelSvc(null)} danger busy={busy} title={`Hapus layanan "${delSvc?.name}"?`} text="Layanan akan dihapus permanen beserta relasi therapist, komisi, dan bahan treatmentnya. Tindakan ini tidak dapat dibatalkan." confirmLabel="Hapus layanan" onConfirm={async () => {
+        if (!delSvc) return
+        const r = await act(async () => {
+          const used = await usedServiceIds([delSvc.id])
+          if (used.has(delSvc.id)) throw new Error(`Layanan "${delSvc.name}" sudah pernah dipakai pada booking, program treatment, atau sesi sehingga tidak bisa dihapus. Nonaktifkan layanan ini lewat tombol status Aktif.`)
+          await run(supabase.from('services').delete().eq('id', delSvc.id))
+        }, { ok: 'Layanan dihapus', invalidate: ['services', 'skills', 'commission_rules', 'service_materials'] })
+        if (r.ok) setDelSvc(null)
+      }} />
+      <ConfirmModal open={Boolean(del)} onClose={() => setDel(null)} danger busy={busy} title={`Hapus kategori "${del?.name}"?`} text={del && del.count > 0 ? `Kategori beserta ${del.count} layanan di dalamnya akan dihapus permanen. Layanan yang sudah pernah dipakai booking, program treatment, atau sesi tidak dapat dihapus — nonaktifkan layanan tersebut terlebih dahulu.` : 'Kategori akan dihapus permanen.'} confirmLabel="Hapus kategori" onConfirm={async () => {
+        if (!del) return
+        const r = await act(async () => {
+          const svcs = svcInCat(del.id)
+          const used = await usedServiceIds(svcs.map((s) => s.id))
+          if (used.size) {
+            const names = svcs.filter((s) => used.has(s.id)).map((s) => s.name).join(', ')
+            throw new Error(`Kategori tidak dapat dihapus karena layanan berikut sudah pernah dipakai: ${names}. Nonaktifkan layanan tersebut terlebih dahulu.`)
+          }
+          await run(supabase.from('service_categories').delete().eq('id', del.id))
+        }, { ok: del.count > 0 ? 'Kategori dan layanannya dihapus' : 'Kategori dihapus', invalidate: ['categories', 'services', 'skills', 'commission_rules', 'service_materials'] })
+        if (r.ok) setDel(null)
+      }} />
     </div>
   )
 }
