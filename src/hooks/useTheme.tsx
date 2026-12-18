@@ -5,7 +5,7 @@ const Ctx = createContext<{ theme: Theme; toggle: () => void }>({ theme: 'light'
 
 function initial(): Theme {
   try { const s = localStorage.getItem('krisna-theme'); if (s === 'dark' || s === 'light') return s } catch { /* storage unavailable */ }
-  return typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  return 'light'
 }
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(initial)

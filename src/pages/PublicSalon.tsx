@@ -7,7 +7,7 @@ import { brandVars } from '@/lib/brand'
 import { cn } from '@/lib/cn'
 import { publicUrl } from '@/lib/storage'
 import { durationLabel, initials, rupiah } from '@/lib/format'
-import { mailtoHref, normalizePublicSettings, safeHttpUrl } from '@/lib/publicPage'
+import { directionsUrl, isGoogleMapsUrl, mailtoHref, mapsEmbedUrl, normalizePublicSettings, safeHttpUrl } from '@/lib/publicPage'
 import { useAuth } from '@/hooks/useAuth'
 import { useLenis, useSectionReveal } from '@/hooks/useMotion'
 import { ErrorBox, LinkButton, Loading } from '@/components/ui'
@@ -254,7 +254,12 @@ export function PublicSalonPage() {
   const heroTitle = ps.hero_title || s.name
   const heroSubtitle = ps.hero_subtitle || desc
   const heroCta = ps.hero_cta_label || 'Booking sekarang'
-  const mapsHref = safeHttpUrl(ps.maps_url)
+  const branchAddress = s.branches.find((b) => b.address?.trim())?.address?.trim() ?? null
+  const addressIsLink = Boolean(s.address && /^https?:\/\//i.test(s.address.trim()))
+  const placeQuery = (!addressIsLink && s.address?.trim()) || branchAddress || s.name
+  const addressMapsLink = isGoogleMapsUrl(s.address) ? safeHttpUrl(s.address) : null
+  const mapsHref = directionsUrl(ps.maps_url || addressMapsLink, placeQuery)
+  const mapsEmbed = mapsEmbedUrl(ps.maps_url, placeQuery, s.name)
   const hoursTitle = ps.hours_title || (s.branches.length > 1 ? 'Cabang & jam buka' : 'Lokasi & jam buka')
   const ctaButton = ps.cta_button_label || 'Booking sekarang'
   const now = localNow(s.timezone)
@@ -403,8 +408,22 @@ export function PublicSalonPage() {
                 {mapsHref && <a href={mapsHref} target="_blank" rel="noreferrer" className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-line2 px-3.5 text-[13px] font-medium transition-colors hover:bg-surface2"><MapPin className="size-3.5" />Petunjuk arah</a>}
               </div>
             )}
-            <div className="mt-8 grid gap-4 md:grid-cols-2">
-              {s.branches.map((b) => <BranchCard key={b.id} branch={b} tz={s.timezone} today={now?.day} />)}
+            <div className={cn('mt-8 grid gap-4', mapsEmbed && s.branches.length === 1 && 'md:grid-cols-[1.2fr_1fr]')}>
+              {mapsEmbed && (
+                <div className="overflow-hidden rounded-2xl border border-line bg-surface2">
+                  <iframe
+                    src={mapsEmbed}
+                    title={`Peta lokasi ${s.name}`}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    allowFullScreen
+                    className="h-[320px] w-full border-0 md:h-full md:min-h-[360px]"
+                  />
+                </div>
+              )}
+              <div className={cn('grid gap-4', s.branches.length > 1 && 'md:grid-cols-2')}>
+                {s.branches.map((b) => <BranchCard key={b.id} branch={b} tz={s.timezone} today={now?.day} />)}
+              </div>
             </div>
           </section>
         )}

@@ -182,3 +182,52 @@ export function mailtoHref(value?: string | null): string | null {
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null
   return `mailto:${email}`
 }
+
+/** True for Google Maps links (full URLs and share links like maps.app.goo.gl). */
+export function isGoogleMapsUrl(value?: string | null): boolean {
+  const safe = safeHttpUrl(value)
+  if (!safe) return false
+  try {
+    const u = new URL(safe)
+    const host = u.hostname.toLowerCase()
+    if (host === 'maps.app.goo.gl') return true
+    if (host === 'goo.gl') return u.pathname.startsWith('/maps')
+    if (host.startsWith('maps.google.')) return true
+    return /(^|\.)google\.[a-z.]+$/.test(host) && u.pathname.startsWith('/maps')
+  } catch { return false }
+}
+
+function mapsQueryFromUrl(url: URL): string | null {
+  const at = url.pathname.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/)
+  if (at) return `${at[1]},${at[2]}`
+  for (const key of ['q', 'query', 'destination', 'center']) {
+    const v = url.searchParams.get(key)?.trim()
+    if (v) return v
+  }
+  const place = url.pathname.match(/\/maps\/place\/([^/]+)/)
+  if (place) {
+    try { return decodeURIComponent(place[1].replace(/\+/g, ' ')) } catch { return place[1].replace(/\+/g, ' ') }
+  }
+  return null
+}
+
+/** Keyless Google Maps embed URL derived from the owner's maps link, address, or salon name. */
+export function mapsEmbedUrl(mapsUrl?: string | null, address?: string | null, name?: string | null): string | null {
+  let query: string | null = null
+  const direct = safeHttpUrl(mapsUrl)
+  if (direct && isGoogleMapsUrl(direct)) {
+    try { query = mapsQueryFromUrl(new URL(direct)) } catch { /* ignore */ }
+  }
+  const plainAddress = address?.trim()
+  if (!query && plainAddress && !/^https?:\/\//i.test(plainAddress)) query = plainAddress
+  if (!query && name?.trim()) query = name.trim()
+  return query ? `https://www.google.com/maps?q=${encodeURIComponent(query)}&output=embed` : null
+}
+
+/** Directions link: uses the explicit maps URL when present, otherwise searches by place/address. */
+export function directionsUrl(mapsUrl?: string | null, fallbackQuery?: string | null): string | null {
+  const direct = safeHttpUrl(mapsUrl)
+  if (direct) return direct
+  const q = fallbackQuery?.trim()
+  return q ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}` : null
+}

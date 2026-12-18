@@ -360,8 +360,8 @@ export default function PublicPageSettings() {
                     <Field label="Alamat utama salon">
                       <Input value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} maxLength={300} placeholder="Alamat lengkap salon" />
                     </Field>
-                    <Field label="Tautan Google Maps / petunjuk arah" hint="Opsional. Tombol Petunjuk arah muncul di bagian lokasi. Harus diawali https://">
-                      <Input value={s.maps_url} onChange={(e) => setS('maps_url', e.target.value)} maxLength={300} placeholder="https://maps.google.com/..." />
+                    <Field label="Tautan Google Maps / petunjuk arah" hint="Tempel tautan Google Maps (mis. https://www.google.com/maps/place/... atau https://maps.google.com/?q=alamat). Peta lokasi otomatis tampil di halaman publik dan tombol Petunjuk arah memakai tautan ini. Bila tautan pendek (maps.app.goo.gl), peta memakai alamat salon/cabang.">
+                      <Input value={s.maps_url} onChange={(e) => setS('maps_url', e.target.value)} maxLength={300} placeholder="https://www.google.com/maps/place/..." />
                     </Field>
                   </Group>
 

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest'
 import { createDb, type TestDb } from './helpers/db'
 import { makeSalon, fails, type Salon } from './helpers/fixtures'
-import { DEFAULT_PUBLIC_SETTINGS, DEFAULT_STEPS, MAX_GALLERY_IMAGES, mailtoHref, normalizePublicSettings, safeHttpUrl } from '../src/lib/publicPage'
+import { DEFAULT_PUBLIC_SETTINGS, DEFAULT_STEPS, MAX_GALLERY_IMAGES, directionsUrl, isGoogleMapsUrl, mailtoHref, mapsEmbedUrl, normalizePublicSettings, safeHttpUrl } from '../src/lib/publicPage'
 
 describe('public settings normalizer', () => {
   it('fills defaults for empty or malformed stored settings', () => {
@@ -38,6 +38,27 @@ describe('public settings normalizer', () => {
     expect(safeHttpUrl('')).toBeNull()
     expect(mailtoHref('halo@salon.com')).toBe('mailto:halo@salon.com')
     expect(mailtoHref('bukan-email')).toBeNull()
+  })
+
+  it('builds an embedded map and directions link from owner data', () => {
+    expect(mapsEmbedUrl('https://www.google.com/maps/place/Carein+Beauty/@-5.147,119.432,17z/data=!3m1', 'Jl. Mawar 1', 'Carein'))
+      .toBe('https://www.google.com/maps?q=-5.147%2C119.432&output=embed')
+    expect(mapsEmbedUrl('https://maps.google.com/?q=Jl.+Mawar+1', null, 'Carein'))
+      .toBe('https://www.google.com/maps?q=Jl.%20Mawar%201&output=embed')
+    expect(mapsEmbedUrl('https://maps.app.goo.gl/abc123', 'Jl. Melati 2', 'Carein'))
+      .toBe('https://www.google.com/maps?q=Jl.%20Melati%202&output=embed')
+    expect(mapsEmbedUrl('https://maps.app.goo.gl/abc123', 'https://maps.app.goo.gl/abc123', 'Carein Beauty'))
+      .toBe('https://www.google.com/maps?q=Carein%20Beauty&output=embed')
+    expect(mapsEmbedUrl('', null, null)).toBeNull()
+
+    expect(isGoogleMapsUrl('https://maps.app.goo.gl/abc123')).toBe(true)
+    expect(isGoogleMapsUrl('https://www.google.com/maps/place/X')).toBe(true)
+    expect(isGoogleMapsUrl('https://example.com/maps/place/X')).toBe(false)
+    expect(isGoogleMapsUrl('javascript:alert(1)')).toBe(false)
+
+    expect(directionsUrl('https://maps.app.goo.gl/abc123', 'Jl. Mawar 1')).toBe('https://maps.app.goo.gl/abc123')
+    expect(directionsUrl('', 'Jl. Mawar 1')).toBe('https://www.google.com/maps/dir/?api=1&destination=Jl.%20Mawar%201')
+    expect(directionsUrl(null, null)).toBeNull()
   })
 })
 
