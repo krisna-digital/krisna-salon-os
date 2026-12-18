@@ -3,9 +3,9 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
 
-// GitHub Pages: https://krisna-digital.github.io/krisna-salon-os/
+// GitHub Pages: https://krisna-digital.github.io/salon/
 export default defineConfig(({ command, isPreview }) => ({
-  base: command === 'build' || isPreview ? (process.env.VITE_BASE_PATH ?? '/krisna-salon-os/') : '/',
+  base: command === 'build' || isPreview ? (process.env.VITE_BASE_PATH ?? '/salon/') : '/',
   plugins: [react(), tailwindcss()],
   resolve: { alias: { '@': path.resolve(import.meta.dirname, 'src') } },
   build: {

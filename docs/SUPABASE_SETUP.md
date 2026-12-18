@@ -12,7 +12,7 @@ Ekstensi yang dibutuhkan (`btree_gist`, `pgcrypto`) dibuat oleh migrasi.
 
 ## 3. Auth
 Authentication → URL Configuration:
-- **Site URL**: `https://krisna-digital.github.io/krisna-salon-os/`
+- **Site URL**: `https://krisna-digital.github.io/salon/`
 - **Redirect URLs**: tambahkan URL yang sama dan `http://localhost:5173/`
 Aktifkan Email provider. Atur SMTP sendiri untuk produksi (SMTP bawaan Supabase dibatasi).
 
@@ -22,7 +22,7 @@ supabase functions deploy create-staff
 supabase functions deploy platform-create-salon
 supabase functions deploy phone-otp
 supabase functions deploy send-notification
-supabase secrets set SITE_URL=https://krisna-digital.github.io/krisna-salon-os/ \
+supabase secrets set SITE_URL=https://krisna-digital.github.io/salon/ \
   ALLOWED_ORIGINS=https://krisna-digital.github.io
 ```
 `SUPABASE_URL`, `SUPABASE_ANON_KEY`, dan `SUPABASE_SERVICE_ROLE_KEY` disediakan otomatis oleh platform Edge Functions; jangan diset di tempat lain.

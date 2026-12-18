@@ -17,7 +17,7 @@ Deno.serve(async (req) => {
 
   const admin = adminClient()
   // No hash here: Supabase appends #access_token=... and the app routes to /reset-password itself.
-  const redirectTo = String(Deno.env.get('SITE_URL') ?? 'https://krisna-digital.github.io/krisna-salon-os/')
+  const redirectTo = String(Deno.env.get('SITE_URL') ?? 'https://krisna-digital.github.io/salon/')
   let ownerId: string | null = null
   const { data: inv, error: invErr } = await admin.auth.admin.inviteUserByEmail(email, { redirectTo, data: { full_name: String(b.owner_name ?? '') } })
   if (invErr) {

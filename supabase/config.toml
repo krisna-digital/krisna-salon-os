@@ -1,5 +1,5 @@
 # KRISNA SalonOS — Supabase local/CLI config
-project_id = "krisna-salon-os"
+project_id = "salon"
 
 [api]
 enabled = true
@@ -12,8 +12,8 @@ major_version = 17
 [auth]
 enabled = true
 # Set the real site URL in the Supabase dashboard (Authentication → URL Configuration).
-site_url = "https://krisna-digital.github.io/krisna-salon-os/"
-additional_redirect_urls = ["https://krisna-digital.github.io/krisna-salon-os/", "http://localhost:5173"]
+site_url = "https://krisna-digital.github.io/salon/"
+additional_redirect_urls = ["https://krisna-digital.github.io/salon/", "http://localhost:5173"]
 enable_signup = true
 minimum_password_length = 8
 

@@ -4,7 +4,7 @@ Sistem manajemen salon **multi-tenant** (SaaS) oleh **KRISNA DIGITAL**: booking,
 
 - **Frontend**: React + Vite + TypeScript + Tailwind, komponen gaya shadcn/ui, Lucide, React Router (hash routing), TanStack Query, React Hook Form + Zod, Recharts, GSAP, Motion, Lenis
 - **Backend**: Supabase (PostgreSQL, Auth, Storage, Edge Functions, RPC, RLS)
-- **Hosting**: GitHub Pages — `https://krisna-digital.github.io/krisna-salon-os/`
+- **Hosting**: GitHub Pages — `https://krisna-digital.github.io/salon/`
 
 ## Mulai cepat
 
@@ -21,7 +21,7 @@ Tanpa `.env.local`, aplikasi menampilkan layar "Konfigurasi Supabase diperlukan"
 | `npm run typecheck` | TypeScript |
 | `npm run lint` | ESLint |
 | `npm test` | Tes terhadap PostgreSQL sungguhan (PGlite) + utilitas |
-| `npm run build` | Build produksi (base path `/krisna-salon-os/`, `404.html`, `.nojekyll`) |
+| `npm run build` | Build produksi (base path `/salon/`, `404.html`, `.nojekyll`) |
 | `npm run check` | Semua di atas |
 
 ## Dokumentasi
