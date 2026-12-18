@@ -5,6 +5,6 @@ function lum(hex: string) {
 }
 export function brandVars(color?: string | null): CSSProperties {
   const c = color && /^#[0-9a-fA-F]{6}$/.test(color) ? color : '#0f766e'
-  const fg = lum(c) > 0.45 ? '#111418' : '#ffffff'
+  const fg = lum(c) > 0.2 ? '#111418' : '#ffffff'
   return { '--brand': c, '--brand-fg': fg, '--brand-soft': `color-mix(in srgb, ${c} 12%, var(--surface))` } as CSSProperties
 }

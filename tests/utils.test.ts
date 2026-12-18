@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { addDays, dateKey, hhmm, rupiah, zonedToIso } from '../src/lib/format'
+import { brandVars } from '../src/lib/brand'
 import { fullSlotMessage, parseNext } from '../src/lib/slots'
 import { normalizePhone, renderTemplate, waLink } from '../src/lib/whatsapp'
 
@@ -17,6 +18,13 @@ describe('timezone helpers', () => {
 })
 describe('formatting', () => {
   it('formats rupiah', () => { expect(rupiah(150000).replace(/\s/g, ' ')).toMatch(/Rp\s?150\.000/) })
+})
+describe('brand palette', () => {
+  it('picks a readable foreground for light and dark brand colors', () => {
+    const fg = (c: string) => (brandVars(c) as Record<string, string>)['--brand-fg']
+    expect(fg('#f070ec')).toBe('#111418') // light pink → dark ink
+    expect(fg('#0f766e')).toBe('#ffffff') // dark teal → white
+  })
 })
 describe('slots messages', () => {
   it('parses the DB wall-clock detail and renders the full-slot message', () => {
